@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.pwnedpasswords.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://my-web-app-ece2b.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1017">
+<title>Password Vault | خزنة كلمات المرور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="auth" class="screen split">
+  <aside class="hero">
+    <svg class="dial big" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <h1>خزنتك<br>لا يفتحها غيرك</h1>
+    <ul class="feat"><li><b>AES-256</b> تشفير داخل متصفحك قبل الإرسال</li><li><b>مفتاح استرداد</b> يظهر لك مرة واحدة فقط</li><li><b>قفل تلقائي</b> عند الخمول أو إخفاء الصفحة</li><li><b>مزامنة فورية</b> بين كل أجهزتك</li></ul>
+  </aside>
+  <section class="door">
+    <h2 class="welcome">أهلاً بك</h2>
+    <div class="tabs"><button class="on" data-tab="in">دخول</button><button data-tab="up">حساب جديد</button></div>
+    <form id="fIn" class="form"><input id="inE" type="email" placeholder="البريد الإلكتروني" autocomplete="email" required>
+      <input id="inP" type="password" placeholder="كلمة مرور الحساب" autocomplete="current-password" required>
+      <button class="btn">دخول</button><button type="button" id="forgot" class="link">نسيت كلمة مرور الحساب؟</button></form>
+    <form id="fUp" class="form hidden"><input id="upE" type="email" placeholder="البريد الإلكتروني" autocomplete="email" required>
+      <input id="upP" type="password" placeholder="كلمة مرور الحساب (6 أحرف فأكثر)" minlength="6" autocomplete="new-password" required>
+      <input id="upP2" type="password" placeholder="أعد كتابة كلمة المرور" minlength="6" autocomplete="new-password" required>
+      <button class="btn">إنشاء الحساب</button></form>
+    <p id="msg" class="msg" aria-live="polite"></p>
+  </section>
+</main>
+
+<main id="gate" class="screen hidden">
+  <section class="door">
+    <svg class="dial" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <h1 id="gT"></h1><p id="gD" class="sub"></p>
+    <form id="fGate" class="form"><input id="gP" type="password" autocomplete="off" required>
+      <input id="gP2" type="password" placeholder="أعد كتابة الكلمة الرئيسية" autocomplete="off" class="hidden">
+      <meter id="gM" min="0" max="4" class="hidden"></meter>
+      <button class="btn" id="gB"></button>
+      <button type="button" id="recBtn" class="link">فتح بمفتاح الاسترداد</button>
+      <button type="button" id="gOut" class="link">تسجيل الخروج</button></form>
+    <p id="gMsg" class="msg" aria-live="polite"></p>
+  </section>
+</main>
+
+<div id="app" class="shell hidden">
+  <aside class="side">
+    <strong class="brand"><span class="mark"></span>Vault</strong>
+    <nav id="chips" class="chips" aria-label="التصنيفات"></nav>
+    <div class="who" id="who"></div>
+    <div class="sidefoot">
+      <button id="bSet" class="nav">الإعدادات</button>
+      <button id="bTheme" class="nav">المظهر</button>
+      <button id="bLock" class="nav">قفل الآن</button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top"><input id="q" type="search" placeholder="ابحث في الخزنة…  (اضغط / للبحث السريع)" aria-label="بحث"><select id="sortSel" aria-label="الترتيب"><option value="new">الأحدث تعديلاً</option><option value="name">الاسم</option><option value="old">الأقدم</option></select><button id="bView" class="ghost">▦ بطاقات</button><button id="bAdd" class="btn">+ إضافة حساب</button></header>
+    <section id="vaultV">
+      <div class="hero2"><div class="score" id="score"><b id="scoreN">100</b></div><div class="hi"><h2>صحة خزنتك</h2><p id="scoreT"></p></div>
+        <div class="tiles"><div class="stat"><b id="nAll">0</b><span>حساب</span></div><div class="stat"><b id="nFav">0</b><span>مفضلة</span></div><div class="stat" id="tWeak"><b id="nWeak">0</b><span>ضعيفة</span></div><div class="stat" id="tDup"><b id="nDup">0</b><span>مكررة</span></div></div></div>
+      <div id="note" class="note hidden"><span id="noteTxt"></span><span class="ctl"><button id="noteA" class="ghost"></button><button id="noteB" class="ghost"></button></span></div>
+      <div id="grid" class="grid"></div>
+      <p id="empty" class="empty hidden"></p>
+    </section>
+    <section id="setV" class="hidden settings">
+      <div class="sethead"><button id="bBack" class="link">← عودة للخزنة</button><h2>الإعدادات</h2></div>
+      <div class="slayout">
+        <nav id="sTabs" class="stabs"><button class="on" data-s="cat">التصنيفات</button><button data-s="look">المظهر</button><button data-s="sec">الأمان</button><button data-s="ai">الذكاء الاصطناعي</button><button data-s="gen">المولّد</button><button data-s="data">البيانات</button><button data-s="acc">الحساب</button></nav>
+        <div class="spanels">
+          <div class="panel" data-p="cat"><h3>التصنيفات</h3>
+            <div class="srow stack"><div class="lbl"><h4>تصنيفاتك</h4><p>عدّل الاسم واللون ورتّبها كما تشاء، أو احذفها كلها وابدأ من جديد. «المفضلة» ثابتة.</p></div><div id="catMgr" class="catmgr"></div></div>
+            <div class="srow"><div class="lbl"><h4>إضافة تصنيف</h4></div><div class="ctl grow"><input id="catNew" placeholder="مثال: مواقع ترفيه" maxlength="24"><button id="catAdd" class="btn small">إضافة</button></div></div>
+            <div class="srow"><div class="lbl"><h4>إعادة ضبط</h4><p>حساباتك لا تُحذف في الحالتين.</p></div><div class="ctl"><button id="catDef" class="ghost">استعادة الافتراضية</button><button id="catClr" class="ghost">حذف الكل</button></div></div></div>
+          <div class="panel hidden" data-p="look"><h3>المظهر</h3>
+            <div class="srow"><div class="lbl"><h4>السمة</h4><p>داكنة أو فاتحة أو حسب جهازك.</p></div><div class="ctl"><select id="pTheme"><option value="dark">داكنة</option><option value="light">فاتحة</option><option value="auto">تلقائي</option></select></div></div>
+            <div class="srow"><div class="lbl"><h4>لون التمييز</h4><p>يطبّق على الأزرار والعناصر النشطة.</p></div><div class="ctl" id="pAccent"></div></div>
+            <div class="srow"><div class="lbl"><h4>عرض مضغوط</h4><p>صفوف أصغر لترى حسابات أكثر.</p></div><div class="ctl"><input id="pDense" type="checkbox" class="sw"></div></div></div>
+          <div class="panel hidden" data-p="sec"><h3>الأمان</h3>
+            <div class="srow"><div class="lbl"><h4>القفل التلقائي</h4><p id="pLockD">بعد مدة من عدم النشاط.</p></div><div class="ctl"><select id="pLock"><option value="1">دقيقة</option><option value="5">5 دقائق</option><option value="15">15 دقيقة</option><option value="30">30 دقيقة</option><option value="0">بدون</option></select></div></div>
+            <div class="srow"><div class="lbl"><h4>القفل عند إخفاء الصفحة</h4><p>بعد دقيقة من الانتقال لتبويب آخر.</p></div><div class="ctl"><input id="pHide" type="checkbox" class="sw"></div></div>
+            <div class="srow"><div class="lbl"><h4>مسح الحافظة</h4><p>بعد نسخ كلمة مرور.</p></div><div class="ctl"><select id="pClip"><option value="10">10 ثوان</option><option value="20">20 ثانية</option><option value="60">دقيقة</option><option value="0">بدون</option></select></div></div>
+            <div class="srow stack"><div class="lbl"><h4>فحص الأمان</h4><p>الحسابات الضعيفة أو المكررة.</p></div><div id="audit" class="audit"></div></div>
+            <div class="srow stack"><div class="lbl"><h4>فحص التسريبات</h4><p>يتحقق إن كانت كلمات مرورك ظهرت في تسريبات معروفة عبر Have I Been Pwned، دون إرسالها: يُرسل أول 5 خانات من بصمة كل كلمة فقط، والمقارنة تتم داخل متصفحك.</p></div><div class="ctl"><button id="bBreach" class="btn small ghost2">ابدأ الفحص</button><button id="bBreachReset" class="ghost hidden" title="يمسح تنبيهات التسريب حتى الفحص القادم">إعادة تعيين</button><span id="brSt" class="mut"></span></div></div>
+            <div class="srow"><div class="lbl"><h4>مفتاح الاسترداد</h4><p>إنشاء مفتاح جديد يُلغي القديم.</p></div><div class="ctl"><button id="bRec" class="btn small ghost2">إنشاء مفتاح جديد</button></div></div>
+            <form id="fMaster" class="srow stack"><div class="lbl"><h4>تغيير الكلمة الرئيسية</h4><p>لا تتأثر بياناتك، يُعاد لفّ مفتاح التشفير فقط.</p></div><div class="ctl"><input id="mP" type="password" placeholder="الكلمة الجديدة (10 أحرف فأكثر)" minlength="10" required><button class="btn small">تحديث</button></div></form></div>
+          <div class="panel hidden" data-p="ai"><h3>ربط الذكاء الاصطناعي (MCP)</h3>
+            <div class="srow stack warn"><div class="lbl"><h4>⚠ تحذير مسؤولية</h4><p>الربط يمنح تطبيقاً خارجياً (مثل Gemini) صلاحية العمل على خزنتك عبر تبويبك المفتوح. عند تفعيل «قراءة كلمات المرور» تُرسل كلمات مرورك إلى خدمة الذكاء الاصطناعي وتُحفظ في سجل محادثاتك لديها، وقد يُخدع النموذج بنصوص خبيثة فيكشفها أو يحذف حساباتك. أنت وحدك المسؤول عن أي ضرر أو فقدان. لا تفعّله على جهاز مشترك.</p></div>
+              <label class="opt chk"><input id="aiConsent" type="checkbox" class="sw">أفهم المخاطر وأتحمل المسؤولية كاملة</label></div>
+            <div class="srow"><div class="lbl"><h4>تفعيل الربط</h4><p id="aiState"></p></div><div class="ctl"><input id="aiOn" type="checkbox" class="sw"></div></div>
+            <div class="srow"><div class="lbl"><h4>قراءة الحسابات</h4><p>البحث والعرض بدون كلمات المرور.</p></div><div class="ctl"><input id="aiRead" type="checkbox" class="sw"></div></div>
+            <div class="srow"><div class="lbl"><h4>قراءة كلمات المرور</h4><p>يرى النموذج كلمات مرورك الفعلية.</p></div><div class="ctl"><input id="aiReveal" type="checkbox" class="sw"></div></div>
+            <div class="srow"><div class="lbl"><h4>إنشاء وتعديل وتنظيم</h4><p>إضافة حسابات وتغيير كلمات المرور والتصنيفات.</p></div><div class="ctl"><input id="aiWrite" type="checkbox" class="sw"></div></div>
+            <div class="srow"><div class="lbl"><h4>حذف</h4><p>حذف الحسابات والتصنيفات نهائياً.</p></div><div class="ctl"><input id="aiDelete" type="checkbox" class="sw"></div></div>
+            <div class="srow stack"><div class="lbl"><h4>رابط الخادم</h4><p>الصقه في Gemini: الإعدادات ← Connected Apps ← Add a custom app. يعمل الربط فقط حين تكون الخزنة مفتوحة في تبويب.</p></div><div class="ctl"><input id="aiUrl" readonly dir="ltr"><button id="aiCopy" class="ghost">نسخ</button></div></div>
+            <div class="srow stack"><div class="lbl"><h4>الاتصالات النشطة</h4><p>القفل أو القطع يوقف الوصول فوراً.</p></div><div id="aiConns" class="audit"></div><div class="row"><button id="aiKill" class="ghost">قطع كل الاتصالات</button></div></div>
+            <div class="srow stack"><div class="lbl"><h4>سجل النشاط</h4><p>آخر ما نفّذه الذكاء الاصطناعي (بدون أسرار).</p></div><div id="aiLog" class="audit"></div><div class="row"><button id="aiLogClr" class="ghost">مسح السجل</button></div></div></div>
+          <div class="panel hidden" data-p="gen"><h3>مولّد كلمات المرور</h3>
+            <div class="srow"><div class="lbl"><h4>الطول الافتراضي</h4></div><div class="ctl"><output id="pLenO"></output><input id="pLen" type="range" min="12" max="48"></div></div>
+            <div class="srow"><div class="lbl"><h4>الرموز الخاصة</h4><p>مثل ! @ # $ %</p></div><div class="ctl"><input id="pSym" type="checkbox" class="sw"></div></div></div>
+          <div class="panel hidden" data-p="data"><h3>البيانات</h3>
+            <div class="srow"><div class="lbl"><h4>تصدير</h4><p>ملف JSON غير مشفّر بحساباتك وتصنيفاتك. احفظه بأمان ثم احذفه.</p></div><div class="ctl"><button id="bExp" class="btn small ghost2">تصدير</button></div></div>
+            <div class="srow"><div class="lbl"><h4>استيراد</h4><p>من ملف تصدير سابق، أو ملف CSV مُصدَّر من كلمات المرور في Chrome أو Edge.</p></div><div class="ctl"><button id="bImp" class="btn small ghost2">استيراد</button><input id="fImp" type="file" accept=".json,.csv" class="hidden"></div></div></div>
+          <div class="panel hidden" data-p="acc"><h3>الحساب</h3>
+            <div class="srow"><div class="lbl"><h4>الحساب الحالي</h4><p id="accI"></p></div><div class="ctl"><button id="bOut" class="btn small ghost2">تسجيل الخروج</button></div></div>
+            <form id="fAcc" class="srow stack"><div class="lbl"><h4>تغيير كلمة مرور الحساب</h4><p>6 أحرف على الأقل.</p></div><div class="ctl"><input id="aC" type="password" placeholder="الحالية" required><input id="aN" type="password" placeholder="الجديدة" minlength="6" required><button class="btn small">تحديث</button></div></form>
+            <div class="srow stack danger"><div class="lbl"><h4>حذف الحساب نهائياً</h4><p>تُحذف كل السجلات ومفاتيح التشفير ولا يمكن استرجاعها.</p></div><div class="ctl"><input id="dP" type="password" placeholder="كلمة مرور الحساب للتأكيد"><button id="bDel" class="btn small bad">حذف حسابي</button></div></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog id="dlg"><form id="fE" class="form"><h2 id="eT"></h2>
+  <input id="eS" placeholder="الخدمة (Gmail، Netflix…)" required maxlength="80">
+  <input id="eU" placeholder="اسم المستخدم أو البريد" required maxlength="160">
+  <div class="row"><input id="eP" type="password" placeholder="كلمة المرور" required maxlength="300"><button type="button" id="eShow" class="ghost">إظهار</button></div>
+  <meter id="eM" min="0" max="4"></meter>
+  <div class="row"><input id="eL" type="range" min="12" max="48" value="20" aria-label="الطول"><output id="eLo">20</output><button type="button" id="eGen" class="ghost">توليد</button></div>
+  <input id="eW" type="url" placeholder="رابط الموقع (اختياري)" maxlength="200">
+  <select id="eC" aria-label="التصنيف"></select>
+  <textarea id="eN" placeholder="ملاحظات (اختياري)" maxlength="1000"></textarea>
+  <div class="row"><button class="btn">حفظ مشفّراً</button><button type="button" id="eX" class="ghost">إلغاء</button></div></form></dialog>
+<dialog id="rec"><div class="form"><h2>مفتاح الاسترداد</h2>
+  <p class="sub">هذه فرصتك الوحيدة لرؤيته. إن نسيت الكلمة الرئيسية فهذا المفتاح هو الطريق الوحيد لاستعادة بياناتك. احفظه خارج هذا الجهاز.</p>
+  <code id="recKey"></code><div class="row"><button id="recCopy" class="ghost">نسخ</button><button id="recOk" class="btn">حفظته، تابع</button></div></div></dialog>
+<div id="toast" class="toast" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

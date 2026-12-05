@@ -1,0 +1,12 @@
+/mcp                                      /.netlify/functions/api?r=mcp        200
+/.well-known/oauth-protected-resource     /.netlify/functions/api?r=resource   200
+/.well-known/oauth-protected-resource/*   /.netlify/functions/api?r=resource   200
+/.well-known/oauth-authorization-server   /.netlify/functions/api?r=meta       200
+/.well-known/oauth-authorization-server/* /.netlify/functions/api?r=meta       200
+/.well-known/openid-configuration         /.netlify/functions/api?r=meta       200
+/oauth/register                           /.netlify/functions/api?r=register   200
+/oauth/token                              /.netlify/functions/api?r=token      200
+/oauth/revoke                             /.netlify/functions/api?r=revoke     200
+/oauth/approve                            /.netlify/functions/api?r=approve    200
+/oauth/authorize                          /authorize.html                      200
+/*                                        /index.html                          200

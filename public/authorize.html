@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ربط تطبيق | Password Vault</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="screen"><section class="door">
+  <h2 class="welcome">ربط تطبيق بخزنتك</h2>
+  <p id="st" class="sub">جارٍ التحميل…</p>
+  <form id="fl" class="form hidden"><input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="email" required><input id="pw" type="password" placeholder="كلمة مرور الحساب" autocomplete="current-password" required><button class="btn">دخول</button></form>
+  <div id="ok" class="form hidden">
+    <p id="who"></p>
+    <div class="note bad">⚠ سيتمكن هذا التطبيق من العمل على خزنتك وفق الصلاحيات التي فعّلتها في إعدادات «الذكاء الاصطناعي»، وقد تشمل قراءة كلمات المرور وحذف الحسابات. أنت المسؤول وحدك عن أي ضرر أو فقدان. يعمل الربط فقط حين يكون تبويب الخزنة مفتوحاً وغير مقفل، ويمكنك قطعه فوراً من الإعدادات.</div>
+    <label class="opt chk"><input id="ck" type="checkbox" class="sw">أفهم المخاطر وأتحمل المسؤولية</label>
+    <div class="row"><button id="yes" class="btn" disabled>سماح</button><button id="no" class="ghost">رفض</button></div>
+  </div>
+  <p id="msg" class="msg" aria-live="polite"></p>
+</section></main>
+<script type="module" src="/js/authorize.js"></script>
+</body>
+</html>

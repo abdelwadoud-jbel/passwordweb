@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      // مستند المستخدم يحمل مفاتيح التشفير الملفوفة فقط (لا سر قابل للقراءة)
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['v','salt','iter','w','r']);
+
+      match /vault/{id} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid)
+          && request.resource.data.keys().hasOnly(['v','cipherText','iv','createdAt','updatedAt'])
+          && request.resource.data.cipherText is string
+          && request.resource.data.cipherText.size() < 40000
+          && request.resource.data.iv is string;
+      }
+
+      // طلبات ربط الذكاء الاصطناعي: ينشئها الخادم فقط، وتنفّذها وتجيب عليها الخزنة المفتوحة
+      match /mcp_jobs/{id} {
+        allow read: if owner(uid);
+        allow update: if owner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','result','doneAt']);
+      }
+
+      // الاتصالات النشطة: ينشئها الخادم، ويستطيع المالك قراءتها وقطعها بالحذف
+      match /mcp_conns/{id} {
+        allow read, delete: if owner(uid);
+      }
+    }
+  }
+}
