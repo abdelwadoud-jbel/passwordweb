@@ -44,9 +44,10 @@ git push -u origin main
 - استضافة ثابتة فقط: ملفا `_headers` و`_redirects` لا يُطبَّقان، وسياسة الأمان (CSP) موجودة داخل `index.html` عبر meta.
 - الاستضافة المجانية تتطلب مستودعاً عاماً. لا تضع فيه أي مفتاح سري أبداً (`.gitignore` يمنع الشائع منها). إعدادات Firebase Web العلنية ليست سرية، وحمايتك من التشفير ومن `firestore.rules`.
 
-## ربط Gemini (اختياري)
-خادم MCP دالة Netlify لا يمكن تشغيلها على GitHub Pages. يبقى مشروع Netlify القديم كخادم فقط، وفي `public/js/app.js` المتغير `MCP_ORIGIN` يشير إليه. لا حاجة لإعادة نشره إلا إن عدّلت `api.js`.
-لتفعيله: ضع `FIREBASE_SERVICE_ACCOUNT` في Netlify ← Environment variables (مفتاح Service Account من Firebase) وأعد النشر مرة واحدة، ثم فعّل الربط من الإعدادات ← الذكاء الاصطناعي.
+## ربط Gemini (اختياري، غير مفعّل حالياً)
+يحتاج خادم MCP منفصلاً، لأن GitHub Pages لا يشغّل دوال. الكود جاهز في `netlify/functions/api.js` (+ `public/authorize.html`) ويمكن نقله إلى Vercel أو غيره.
+- حتى ينشر الخادم يبقى `MCP_ORIGIN` في `public/js/app.js` فارغاً، فتظهر الميزة معطّلة في الإعدادات.
+- بعد نشر الخادم: ضع عنوانه في `MCP_ORIGIN`، وأضف `FIREBASE_SERVICE_ACCOUNT` في إعدادات الاستضافة، وأضف دومين الخادم في Firebase ← Authorized domains.
 
 ## فحص التسريبات
 اختياري من الإعدادات ← الأمان. يُرسل أول 5 خانات من بصمة SHA-1 فقط إلى Have I Been Pwned.

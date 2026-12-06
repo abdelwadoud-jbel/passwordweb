@@ -15,7 +15,7 @@ let scanning = false, brMsg = "";
 const savePrefs = () => { try { localStorage.setItem("vp", JSON.stringify(P)); } catch {} };
 const catOf = id => S.cats.find(c => c.id === id);
 const ITER = 600000;
-const MCP_ORIGIN = "https://passwordwebs.netlify.app"; // الخادم الذي يشغّل دالة MCP (انظر README)
+const MCP_ORIGIN = ""; // ضع هنا عنوان خادم MCP بعد نشره (انظر README). فارغ = ربط الذكاء الاصطناعي غير متاح
 
 /* ---------- أدوات ---------- */
 const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -301,7 +301,7 @@ const byName = n => S.cats.find(c => c.name.trim().toLowerCase() === String(n ??
 async function catId(name) { if (name === undefined) return undefined; if (!name) return ""; const c = byName(name) || await addCat(String(name)); return c ? c.id : ""; }
 async function saveEntry(id, o, isNew) { const s = await seal(id, o), r = doc(db, "users", S.user.uid, "vault", id); if (isNew) await setDoc(r, { ...s, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); else await updateDoc(r, { ...s, updatedAt: serverTimestamp() }); }
 async function runTool(tool, a) {
-  const m = S.mcp; if (!m.on) return { error: "disabled", message: "The AI bridge is turned off in the Vault settings." };
+  const m = S.mcp; if (!m.on || !MCP_ORIGIN) return { error: "disabled", message: "The AI bridge is turned off in the Vault settings." };
   const need = tool === "manage_category" ? (a.action === "delete" ? "delete" : "write") : PERM[tool];
   if (!need) return { error: "unknown_tool" };
   if (!m.perm[need]) return { error: "permission_denied", message: `The user has not granted the '${need}' permission.` };
@@ -344,10 +344,10 @@ async function runTool(tool, a) {
 }
 function renderAi() {
   const m = S.mcp, fmt = t => new Date(t).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" });
-  $("#aiConsent").checked = !!m.consent; $("#aiOn").checked = !!m.on; $("#aiOn").disabled = !m.consent;
+  $("#aiConsent").checked = !!m.consent; $("#aiOn").checked = !!m.on && !!MCP_ORIGIN; $("#aiOn").disabled = !m.consent || !MCP_ORIGIN;
   for (const [id, k] of [["#aiRead", "read"], ["#aiReveal", "reveal"], ["#aiWrite", "write"], ["#aiDelete", "delete"]]) { $(id).checked = !!m.perm[k]; $(id).disabled = !m.on; }
-  $("#aiState").textContent = S.bridgeErr ? "تعذّر تشغيل الجسر: انشر firestore.rules المحدّثة في Firebase." : m.on ? "نشط: هذا التبويب يستقبل الطلبات طالما الخزنة مفتوحة." : m.consent ? "معطّل." : "وافق على التحذير أولاً.";
-  $("#aiUrl").value = MCP_ORIGIN + "/mcp";
+  $("#aiState").textContent = !MCP_ORIGIN ? "الخادم غير مُعدّ حالياً: الربط يحتاج خادم MCP منفصلاً (انظر README)." : S.bridgeErr ? "تعذّر تشغيل الجسر: انشر firestore.rules المحدّثة في Firebase." : m.on ? "نشط: هذا التبويب يستقبل الطلبات طالما الخزنة مفتوحة." : m.consent ? "معطّل." : "وافق على التحذير أولاً.";
+  $("#aiUrl").value = MCP_ORIGIN ? MCP_ORIGIN + "/mcp" : ""; $("#aiUrl").placeholder = "غير متاح حتى نشر الخادم"; $("#aiCopy").disabled = !MCP_ORIGIN;
   $("#aiConns").innerHTML = S.conns.length ? S.conns.map(c => `<div class="arow"><span>${esc(c.name)} <small class="mut">${fmt(c.created)}${c.lastUsed ? " · آخر استخدام " + fmt(c.lastUsed) : ""}</small></span><button class="ghost" data-conn="${esc(c.id)}">قطع</button></div>`).join("") : '<p class="mut">لا توجد اتصالات.</p>';
   $("#aiLog").innerHTML = m.log.length ? m.log.map(l => `<div class="arow"><span>${l.ok ? "✓" : "✗"} ${esc(l.tool)} <small class="mut">${esc(l.note || "")}</small></span><span class="mut">${fmt(l.t)}</span></div>`).join("") : '<p class="mut">لا يوجد نشاط بعد.</p>';
 }
