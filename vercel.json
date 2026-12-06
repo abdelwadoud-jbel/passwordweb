@@ -1,0 +1,15 @@
+{
+  "outputDirectory": "public",
+  "functions": { "api/index.js": { "maxDuration": 30 } },
+  "rewrites": [
+    { "source": "/mcp", "destination": "/api/index?r=mcp" },
+    { "source": "/.well-known/oauth-protected-resource/:path*", "destination": "/api/index?r=resource" },
+    { "source": "/.well-known/oauth-authorization-server/:path*", "destination": "/api/index?r=meta" },
+    { "source": "/.well-known/openid-configuration", "destination": "/api/index?r=meta" },
+    { "source": "/oauth/register", "destination": "/api/index?r=register" },
+    { "source": "/oauth/token", "destination": "/api/index?r=token" },
+    { "source": "/oauth/revoke", "destination": "/api/index?r=revoke" },
+    { "source": "/oauth/approve", "destination": "/api/index?r=approve" },
+    { "source": "/oauth/authorize", "destination": "/authorize.html" }
+  ]
+}

@@ -44,10 +44,15 @@ git push -u origin main
 - استضافة ثابتة فقط: ملفا `_headers` و`_redirects` لا يُطبَّقان، وسياسة الأمان (CSP) موجودة داخل `index.html` عبر meta.
 - الاستضافة المجانية تتطلب مستودعاً عاماً. لا تضع فيه أي مفتاح سري أبداً (`.gitignore` يمنع الشائع منها). إعدادات Firebase Web العلنية ليست سرية، وحمايتك من التشفير ومن `firestore.rules`.
 
-## ربط Gemini (اختياري، غير مفعّل حالياً)
-يحتاج خادم MCP منفصلاً، لأن GitHub Pages لا يشغّل دوال. الكود جاهز في `netlify/functions/api.js` (+ `public/authorize.html`) ويمكن نقله إلى Vercel أو غيره.
-- حتى ينشر الخادم يبقى `MCP_ORIGIN` في `public/js/app.js` فارغاً، فتظهر الميزة معطّلة في الإعدادات.
-- بعد نشر الخادم: ضع عنوانه في `MCP_ORIGIN`، وأضف `FIREBASE_SERVICE_ACCOUNT` في إعدادات الاستضافة، وأضف دومين الخادم في Firebase ← Authorized domains.
+## ربط Gemini (اختياري): خادم MCP على Vercel
+GitHub Pages لا يشغّل دوال، لذا يعمل الخادم على Vercel (مجاني) من نفس المستودع. ملفاته: `api/index.js` و`vercel.json` و`netlify/functions/api.js` (المنطق) و`public/authorize.html`.
+1. vercel.com ← Sign up with GitHub ← Add New ← Project ← استورد `passwordweb` ← Framework Preset: **Other** ← Deploy.
+2. Firebase Console ← Project settings ← Service accounts ← Generate new private key (ملف JSON).
+3. Vercel ← المشروع ← Settings ← Environment variables: الاسم `FIREBASE_SERVICE_ACCOUNT` والقيمة محتوى الملف كاملاً ← Save ← Deployments ← ⋯ ← **Redeploy**. (لا ترسل الملف لأحد ولا ترفعه إلى GitHub.)
+4. Firebase ← Authentication ← Settings ← Authorized domains: أضف `اسم-مشروعك.vercel.app`.
+5. في الخزنة: الإعدادات ← الذكاء الاصطناعي ← الصق عنوان الخادم `https://اسم-مشروعك.vercel.app` واحفظ ← وافق على التحذير وفعّل الربط ← انسخ الرابط `.../mcp`.
+6. Gemini ← Settings ← Connected Apps ← Add a custom app ← الصق الرابط ← سجّل الدخول ووافق.
+- إن رُفض عنوان إعادة التوجيه فأضف نطاقه في Vercel كمتغير `MCP_ALLOWED_HOSTS` (مفصولة بفواصل) ثم Redeploy.
 
 ## فحص التسريبات
 اختياري من الإعدادات ← الأمان. يُرسل أول 5 خانات من بصمة SHA-1 فقط إلى Have I Been Pwned.

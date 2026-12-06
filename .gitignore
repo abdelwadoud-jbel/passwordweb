@@ -3,3 +3,4 @@ node_modules/
 .netlify/
 *service-account*.json
 *firebase-adminsdk*.json
+.vercel/
